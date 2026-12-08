@@ -1,0 +1,24 @@
+Hello from the e-reader!
+
+This text file was uploaded over Wi-Fi from a laptop or phone to a tiny web server running on an ESP32. The ESP32 wrapped the words to fit the screen, split the text into pages, and drew the current page on the e-ink display.
+
+How it travels:
+
+1. Your browser joins the ESP32's own Wi-Fi network (it hands out an IP address with DHCP).
+2. The page at http://192.168.4.1 sends your file with an HTTP POST.
+3. The ESP32 reads the TCP stream, cleans up the text, and paginates it.
+4. The e-ink panel is updated over SPI. The image stays on screen even with the power off.
+
+Use the Next and Previous buttons on the web page, or the BOOT button on the board (short press = next page, hold for one second = previous page).
+
+Here is some filler so this file runs onto a second page. The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. Sphinx of black quartz, judge my vow. How vexingly quick daft zebras jump! The five boxing wizards jump quickly. Jackdaws love my big sphinx of quartz.
+
+Computer networks are made of layers. At the application layer we have HTTP, which carries the upload. TCP gives us reliable, ordered delivery. IP addresses the packets, and Wi-Fi moves them across the air between the laptop and the ESP32.
+
+Why build it? E-ink screens only use power when the picture changes, so a battery-powered reader can last weeks. Putting a web server on the device means there is nothing to install: any phone or laptop with a browser can send it a book, a recipe, a poem, or class notes.
+
+A few ideas for later: store the text in flash so it survives a reboot, remember the last page, let the device join the home Wi-Fi instead of making its own network, and support bigger files by reading them from flash one page at a time.
+
+Networking vocabulary seen in this project: SSID, WPA2, DHCP, IP address, port 80, HTTP request, HTTP response, GET, POST, Content-Length, TCP segment, and the client-server model. The browser is the client and the ESP32 is the server.
+
+The end.

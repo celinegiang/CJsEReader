@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CJ's E-Reader</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; color: #111; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  .card { border: 1px solid #ccc; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+  button { font-size: 1rem; padding: .5rem 1rem; border-radius: 8px; border: 1px solid #333; background: #fff; cursor: pointer; }
+  button.primary { background: #111; color: #fff; }
+  pre { background: #f4f4f4; padding: .6rem; overflow-x: auto; font-size: .75rem; line-height: 1.1; }
+  #msg { min-height: 1.3rem; color: #0a5; }
+  #msg.err { color: #b00; }
+  .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<h1>CJ's E-Reader</h1>
+<p>Upload a plain <code>.txt</code> file and it shows up on the e-ink screen.</p>
+
+<div class="card">
+  <h3>1. Upload</h3>
+  <div class="row">
+    <input type="file" id="file" accept=".txt,text/plain">
+    <button class="primary" onclick="upload()">Upload</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <h3>2. Turn pages</h3>
+  <div class="row">
+    <button onclick="nav(-1)">&larr; Previous</button>
+    <span id="stat">...</span>
+    <button onclick="nav(1)">Next &rarr;</button>
+  </div>
+  <p>Preview of the page on the display:</p>
+  <pre id="prev"></pre>
+</div>
+
+<script>
+let MAX = 100000;
+const $ = id => document.getElementById(id);
+function say(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; }
+
+async function refresh() {
+  try {
+    const s = await (await fetch('/status')).json();
+    MAX = s.max;
+    $('stat').textContent = 'Page ' + (s.page + 1) + ' of ' + s.pages + ' (' + s.bytes + ' bytes)';
+    $('prev').textContent = await (await fetch('/preview')).text();
+  } catch (e) { say('Lost connection to the e-reader', true); }
+}
+
+async function upload() {
+  const f = $('file').files[0];
+  if (!f) { say('Choose a .txt file first', true); return; }
+  let blob = f, note = '';
+  if (f.size > MAX) { blob = f.slice(0, MAX); note = ' (file was longer than ' + MAX + ' bytes, so only the start was sent)'; }
+  say('Uploading...');
+  const r = await fetch('/upload', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: blob });
+  if (r.ok) say('Done! The screen is refreshing (about 3 seconds).' + note);
+  else say(await r.text(), true);
+  refresh();
+}
+
+async function nav(d) {
+  await fetch('/nav?d=' + d, { method: 'POST' });
+  refresh();
+}
+
+refresh();
+</script>
+</body>
+</html>

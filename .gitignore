@@ -1,0 +1,9 @@
+build/
+sdkconfig
+sdkconfig.old
+.DS_Store
+.vscode/
+legacy/
+hello_world/
+pytest_hello_world.py
+sdkconfig.ci

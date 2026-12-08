@@ -1,0 +1,4 @@
+# Applied only when sdkconfig does not exist yet (fresh clone).
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
